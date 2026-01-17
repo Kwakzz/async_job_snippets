@@ -1,0 +1,32 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'gcr.io/$PROJECT_ID/video-processing-job-dev', '.']
+
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'gcr.io/$PROJECT_ID/video-processing-job-dev']
+
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  args: 
+  - 'gcloud'
+  - 'run'
+  - 'jobs'
+  - 'deploy'
+  - 'video-processing-job-dev'
+  - '--image'
+  - 'gcr.io/$PROJECT_ID/video-processing-job-dev'
+  - '--region'
+  - 'us-central1'
+  - '--task-timeout'
+  - '3600' # 1 hour
+  - '--cpu'
+  - '2'
+  - '--memory'
+  - '4G'
+  - '--max-retries'
+  - '1'
+  - '--parallelism'
+  - '1'  # Up to 5 tasks can run in parallel
+  - '--tasks'
+  - '1'  # Maximum of 10 tasks can be executed in total
+  - '--set-env-vars'
+  - 'ENV=dev'
